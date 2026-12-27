@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # Lab 1 · Add the course notebooks with a Git folder
 # MAGIC
@@ -15,7 +19,7 @@
 # MAGIC ## Set up the notebooks
 # MAGIC 1. **Add the notebooks:** Workspace, then **Create > Git folder**. Paste `https://github.com/bronzetogold/bronzetogold-databricks-genai-engineer-labs.git`, then **Create Git folder**.
 # MAGIC 2. **Attach compute:** the compute menu at the top right, then **Serverless**.
-# MAGIC 3. **Pick the environment:** open the **Environment** panel on the right, pick version **6** under **Base environment**, then **Apply**. Do this once in each notebook you open.
+# MAGIC 3. **Leave the environment as it is:** each lab carries the environment version it was tested on. The **Environment** panel on the right shows it.
 
 # COMMAND ----------
 
@@ -69,6 +73,6 @@ display(spark.sql(
 # MAGIC %md
 # MAGIC ## Key takeaways
 # MAGIC - The labs live in one Git folder: add it once, pull to update it.
-# MAGIC - Each notebook runs on serverless compute, environment version 6.
+# MAGIC - Each notebook runs on serverless compute and carries its own environment version.
 # MAGIC - Shared names live in `includes/setup`.
 # MAGIC - Nothing is created yet. Next: you build the `kavach` catalog in Unity Catalog.

@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # Course setup
 # MAGIC Loads the shared names (the catalog, the model endpoints) and two small helpers: `answer_text` reads a model's
@@ -8,12 +12,12 @@
 # COMMAND ----------
 
 # Every lab runs this notebook with %run ../includes/setup, to get the shared names and two helpers below.
-# First, stop early with a clear message if Python is older than 3.12 (serverless environment 6 has it).
+# First, stop early with a clear message if Python is older than 3.12 (an old serverless environment).
 import sys
 
 if sys.version_info < (3, 12):
-    raise RuntimeError("This notebook needs Python 3.12: use serverless environment version 6. Open the "
-                       "Environment panel on the right, choose version 6, apply, then run the notebook again.")
+    raise RuntimeError("This lab needs a newer serverless environment. Open the Environment panel on the right, choose "
+                       "the version named in the labs' README, click Apply, then run the notebook again.")
 
 # COMMAND ----------
 

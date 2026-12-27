@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # Clean up
 # MAGIC Removes everything this course creates in the workspace, except the notebooks themselves. It previews first;

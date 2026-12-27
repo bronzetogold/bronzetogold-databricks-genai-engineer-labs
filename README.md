@@ -6,7 +6,9 @@ The lab notebooks for the crash course. They run on [Databricks Free Edition](ht
 1. In your Databricks workspace, click **Workspace**, then **Create > Git folder**.
 2. Paste `https://github.com/bronzetogold/bronzetogold-databricks-genai-engineer-labs.git` and click **Create Git folder**. You don't need a GitHub account.
 3. Open a lab and choose **Serverless** in the compute menu.
-4. Open the **Environment** panel, pick version **6** under **Base environment**, then **Apply**. Do this once in each notebook.
+
+Each lab carries the serverless environment version it was tested on (now **6**), so leave it as it is. If a lab says
+it needs a newer one, open the **Environment** panel, pick that version under **Base environment** and click **Apply**.
 
 Run the labs in order: later labs use what earlier ones create.
 

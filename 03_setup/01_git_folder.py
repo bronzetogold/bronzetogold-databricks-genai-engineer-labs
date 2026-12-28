@@ -59,7 +59,7 @@ print("embedding model:", EMBEDDING_ENDPOINT)
 
 # Who and where you are, with your email masked so it never shows on screen
 display(spark.sql(
-    "SELECT concat(left(current_user(), 1), '***@***') AS me, "
+    "SELECT concat(left(session_user(), 1), '***@***') AS me, "
     "current_catalog() AS catalog, current_schema() AS schema"))
 
 # COMMAND ----------

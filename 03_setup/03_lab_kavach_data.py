@@ -56,7 +56,7 @@ def create_and_fill_table(table, columns, comment, rows):
     spark.sql(f"CREATE OR REPLACE TABLE {table} ({columns}) COMMENT '{comment}'")
     schema = spark.table(table).schema
     spark.createDataFrame(rows, schema).write.insertInto(table)
-    print(f"{table} is filled: {spark.table(table).count():,} rows")
+    print(f"Table: {CATALOG}.{GOLD}.{table}, {spark.table(table).count():,} rows")
 
 # COMMAND ----------
 
@@ -117,6 +117,7 @@ create_and_fill_table("policyholders",
      "joined_date DATE COMMENT 'Date the person became a customer'",
      "Kavach Home Insurance policyholders, one row per person.",
      policyholders)
+print("First policyholder:", policyholders[0][0], policyholders[0][1])
 
 # COMMAND ----------
 
@@ -164,6 +165,7 @@ create_and_fill_table("policies",
      "excess DOUBLE COMMENT 'Standard excess in USD; the wording may set more', "
      "status STRING COMMENT 'active or lapsed'",
      "Kavach Home Insurance policies, one row per policy.", policies)
+print("Grace's policy:", policies[0][0], policies[0][2])
 
 # COMMAND ----------
 
@@ -349,11 +351,11 @@ def write_pdf(file_name, doc_title, sections, new_page_at=None):
         pdf.set_font("Helvetica", "", 11)
         pdf.multi_cell(0, 6, text, new_x="LMARGIN", new_y="NEXT")
     pdf.output(f"{DOCS_VOLUME}/{file_name}")
+    print(f"File: {DOCS_VOLUME}/{file_name}, {pdf.page_no()} pages")
 
 # COMMAND ----------
 
 # DBTITLE 1,The three PDFs, two pages each. The excess sits on page 2 of the buildings wording
-print("Writing the three policy PDFs")
 write_pdf("policy_wording_buildings.pdf", "Buildings policy wording",
           BUILDINGS, new_page_at=3)
 write_pdf("policy_wording_contents.pdf", "Contents policy wording",
@@ -394,6 +396,7 @@ Follow us | Call 555-0100</footer>
 # DBTITLE 1,Into the volume, as website_faq.html
 with open(f"{DOCS_VOLUME}/website_faq.html", "w") as f:
     f.write(FAQ_HTML)
+print(f"File: {DOCS_VOLUME}/website_faq.html")
 
 # COMMAND ----------
 
@@ -430,7 +433,7 @@ for claim in claims[:20]:
     with open(f"{DOCS_VOLUME}/letters/{claim[0]}.txt", "w") as f:
         f.write(make_claim_letter(claim, holder))
 letters = dbutils.fs.ls(f"{DOCS_VOLUME}/letters")
-print(f"{len(letters)} claim letters in {DOCS_VOLUME}/letters")
+print(f"Folder: {DOCS_VOLUME}/letters, {len(letters)} claim letters")
 
 # COMMAND ----------
 
@@ -531,7 +534,8 @@ EXPECTED = {"policyholders": 200, "policies": 300, "claims": 600,
 for table, want in EXPECTED.items():
     got = spark.table(table).count()
     result = "pass" if got == want else "FAIL"
-    print(f"{table:<15} {got:>4} rows  {result}")
+    print(f"{CATALOG}.{GOLD}.{table:<15} {got:>4} rows  {result}")
+print("Files in", DOCS_VOLUME)
 display(dbutils.fs.ls(DOCS_VOLUME))
 
 # COMMAND ----------

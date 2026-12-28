@@ -39,6 +39,7 @@
 # COMMAND ----------
 
 spark.sql(f"CREATE CATALOG IF NOT EXISTS {CATALOG} COMMENT 'Kavach Home Insurance: course data'")
+print("Catalog:", CATALOG)
 display(spark.sql(f"SHOW CATALOGS LIKE '{CATALOG}'"))
 
 # COMMAND ----------
@@ -52,6 +53,7 @@ display(spark.sql(f"SHOW CATALOGS LIKE '{CATALOG}'"))
 spark.sql(f"CREATE SCHEMA IF NOT EXISTS {CATALOG}.{BRONZE} COMMENT 'Raw files, as they arrive'")
 spark.sql(f"CREATE SCHEMA IF NOT EXISTS {CATALOG}.{SILVER} COMMENT 'Cleaned and prepared data'")
 spark.sql(f"CREATE SCHEMA IF NOT EXISTS {CATALOG}.{GOLD} COMMENT 'Trusted data the app may use'")
+print("Schemas:", ", ".join(f"{CATALOG}.{s}" for s in [BRONZE, SILVER, GOLD]))
 display(spark.sql(f"SHOW SCHEMAS IN {CATALOG}"))
 
 # COMMAND ----------
@@ -73,6 +75,7 @@ spark.sql(f"""
         ('buildings', 'The structure of the home: walls, roof, pipes, fitted kitchen', 250),
         ('contents', 'What is inside the home: furniture, electronics, clothes', 150),
         ('combined', 'Buildings and contents in one policy', 250)""")
+print("Table:", f"{CATALOG}.{GOLD}.products")
 display(spark.table(f"{CATALOG}.{GOLD}.products"))
 
 # COMMAND ----------
@@ -84,7 +87,9 @@ display(spark.table(f"{CATALOG}.{GOLD}.products"))
 # COMMAND ----------
 
 spark.sql(f"CREATE VOLUME IF NOT EXISTS {CATALOG}.{BRONZE}.documents COMMENT 'Policy PDFs, the website FAQ, claim letters'")
-print(DOCS_VOLUME, "holds", len(dbutils.fs.ls(DOCS_VOLUME)), "files")
+print("Volume:", f"{CATALOG}.{BRONZE}.documents")
+print("Path  :", DOCS_VOLUME)
+print("Files :", len(dbutils.fs.ls(DOCS_VOLUME)))
 
 # COMMAND ----------
 
@@ -95,6 +100,11 @@ print(DOCS_VOLUME, "holds", len(dbutils.fs.ls(DOCS_VOLUME)), "files")
 # COMMAND ----------
 
 spark.sql(f"ALTER TABLE {CATALOG}.{GOLD}.products SET TAGS ('domain' = 'products', 'pii' = 'none')")
+
+# Read the tags back from Unity Catalog
+tags = spark.sql(f"SELECT tag_name, tag_value FROM {CATALOG}.information_schema.table_tags "
+                 f"WHERE schema_name = '{GOLD}' AND table_name = 'products'").collect()
+print(f"Tags on {CATALOG}.{GOLD}.products:", ", ".join(f"{t.tag_name} = {t.tag_value}" for t in tags))
 display(spark.sql(f"DESCRIBE TABLE {CATALOG}.{GOLD}.products"))
 
 # COMMAND ----------
@@ -108,7 +118,11 @@ display(spark.sql(f"DESCRIBE TABLE {CATALOG}.{GOLD}.products"))
 spark.sql(f"GRANT USE CATALOG ON CATALOG {CATALOG} TO `account users`")
 spark.sql(f"GRANT USE SCHEMA ON SCHEMA {CATALOG}.{GOLD} TO `account users`")
 spark.sql(f"GRANT SELECT ON TABLE {CATALOG}.{GOLD}.products TO `account users`")
-display(spark.sql(f"SHOW GRANTS ON TABLE {CATALOG}.{GOLD}.products"))
+
+# Read the three grants back, one from each level
+for level in [f"CATALOG {CATALOG}", f"SCHEMA {CATALOG}.{GOLD}", f"TABLE {CATALOG}.{GOLD}.products"]:
+    grants = spark.sql(f"SHOW GRANTS `account users` ON {level}").collect()
+    print(f"{level:<30} {', '.join(g.ActionType for g in grants)}")
 
 # COMMAND ----------
 
@@ -119,6 +133,7 @@ display(spark.sql(f"SHOW GRANTS ON TABLE {CATALOG}.{GOLD}.products"))
 # COMMAND ----------
 
 spark.sql(f"USE {CATALOG}.{SCHEMA}")
+print("Working in:", spark.sql("SELECT concat(current_catalog(), '.', current_schema())").first()[0])
 display(spark.sql("SELECT product, standard_excess FROM products"))
 
 # COMMAND ----------

@@ -76,11 +76,12 @@ client = DatabricksOpenAI()
 
 # COMMAND ----------
 
-print("Asking the chat model one question")
 messages = [{"role": "user", "content": "Am I covered for a burst pipe?"}]
 response = client.chat.completions.create(model=LLM_ENDPOINT,
                                           messages=messages)
-print(answer_text(response))
+print("Model   :", LLM_ENDPOINT)
+print("Question:", messages[0]["content"])
+print("Answer  :", answer_text(response))
 
 # COMMAND ----------
 
@@ -104,6 +105,8 @@ print(f"{usage.total_tokens:,} tokens for one short question")
 # COMMAND ----------
 
 # ai_query sends each row's prompt to the model and puts the reply in a new column
+print("Model:", SMALL_LLM_ENDPOINT)
+print("Table:", f"{CATALOG}.{GOLD}.claims")
 display(spark.sql(f"""
     SELECT claim_id, peril, description,
            ai_query('{SMALL_LLM_ENDPOINT}',
